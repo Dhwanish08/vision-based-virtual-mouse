@@ -1,0 +1,11 @@
+torch
+torchvision
+opencv-python
+pyautogui
+matplotlib
+seaborn
+scikit-learn
+pandas
+numpy
+Pillow
+mediapipe==0.10.14
