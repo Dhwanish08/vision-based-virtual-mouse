@@ -1,118 +1,187 @@
-# 🖱️ Vision-Based Virtual Mouse
 
-[![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![MediaPipe](https://img.shields.io/badge/MediaPipe-Latest-00C7B7?style=for-the-badge&logo=google&logoColor=white)](https://google.github.io/mediapipe/)
+# Vision-Based Virtual Mouse
 
-**Vision-Based Virtual Mouse** is a real-time, gesture-controlled mouse system that utilizes a hybrid approach—combining **MediaPipe** for high-precision hand tracking and a custom **MobileNetV2 CNN** for specialized gesture classification. This project allows users to control their computer seamlessly using simple webcam-based hand gestures.
+A real-time, gesture-controlled mouse built with Python, OpenCV, MediaPipe, and PyTorch. The system combines hand-landmark logic for basic mouse interactions with a fine-tuned MobileNetV2 CNN for selected gesture classifications.
 
----
+## Overview
 
-## ✨ Key Features
+The project explores how computer vision and deep learning can work together to create a hands-free interface for desktop interaction.
 
-- 🏎️ **Real-Time Tracking**: Ultra-low latency cursor movement using MediaPipe's Task API.
-- 🧠 **Hybrid Intellegence**: Combines rule-based landmark logic with Deep Learning (MobileNetV2) for robust gesture detection.
-- 🖐️ **Intuitive Gestures**: Support for standard mouse actions and system controls.
-- 📈 **Dynamic Feedback**: On-screen visual indicators for gesture source, confidence, and type.
-- ⚙️ **Customizable**: Easy-to-tune smoothing, confidence thresholds, and gesture-to-action mapping.
+MediaPipe tracks hand landmarks from a webcam stream. Landmark-based rules handle basic cursor and mouse actions, while a CNN classifies selected gestures that trigger additional system controls.
 
----
+## Features
 
-## 🖐️ Gesture-to-Action Mapping
+- Real-time webcam-based hand tracking
+- Cursor movement using index-finger landmarks
+- Landmark-based mouse interactions, including clicking and dragging
+- CNN-based classification for selected system-control gestures
+- On-screen feedback for gesture type and confidence
+- Configurable smoothing and gesture thresholds
 
-| Gesture | Image Source | System Action |
-| :--- | :--- | :--- |
-| **Index Finger Up** | Landmark | 🖱️ Move Cursor |
-| **Index + Middle Up** | Landmark | 👆 Left Click |
-| **Closed Fist** | Landmark | 🤝 Drag & Hold |
-| **Thumb & Pinky Up** | CNN | 🔊 Volume Up |
-| **L-Shape (Thumb/Index)** | CNN | 🔉 Volume Down |
-| **No Gesture / Open Palm**| Default | 🧊 Idling / Release |
+## Gesture Mapping
 
----
+| Gesture | Detection method | Action |
+|---|---|---|
+| Index finger raised | Hand landmarks | Move cursor |
+| Index and middle fingers raised | Hand landmarks | Left click |
+| Closed fist | Hand landmarks | Drag and hold |
+| Thumb and pinky raised | MobileNetV2 CNN | Volume up |
+| L-shaped thumb and index gesture | MobileNetV2 CNN | Volume down |
+| No recognized gesture / open palm | Default handling | Idle or release controls |
 
-## 🏗️ Technical Architecture
+*The mappings describe the intended behavior of the current implementation. Check the runtime code for the exact gesture conditions and release behavior.*
 
-The system operates on a **dual-logic pipeline** to ensure maximum reliability:
-
-1.  **Hand Localization**: MediaPipe identifies 21 hand landmarks and provides normalized (x, y) coordinates for the index finger tip.
-2.  **Logic Branching**:
-    *   **Landmark Logic**: Direct mapping for simple gestures (clicks, movement) based on finger extension states.
-    *   **CNN Logic**: For complex gestures, the hand is cropped, normalized, and fed into a **MobileNetV2** backbone (fine-tuned on 39,000+ images) for classification.
-3.  **Action Driver**: Uses `pyautogui` to execute system-level mouse and keyboard events with smoothing to prevent jitter.
-
----
-
-## 📂 Project Structure
+## Architecture
 
 ```text
-├── project_dataset/     # 39,890 images across 6 gesture classes
-├── models/              # Saved model weights (.pth) and MediaPipe tasks
-├── reports/             # Loss curves, accuracy plots, and confusion matrices
-├── src/
-│   ├── utils.py         # Transforms, Model Arch, and System Action wrappers
-│   ├── train_model.py   # Fine-tuning pipeline using Transfer Learning
-│   ├── evaluate_model.py # Performance analysis and metric generation
-│   └── realtime_virtual_mouse.py # Main execution script
-├── requirements.txt     # Environment dependencies
-└── README.md            # You are here
+Webcam Feed
+    |
+    v
+OpenCV Frame Processing
+    |
+    v
+MediaPipe Hand Tracking
+    |
+    +----------------------------+
+    |                            |
+    v                            v
+Landmark-Based Logic       Hand Crop / Preprocessing
+    |                            |
+    v                            v
+Basic Mouse Actions        MobileNetV2 CNN
+                                 |
+                                 v
+                          Gesture Classification
+    |                            |
+    +-------------+--------------+
+                  |
+                  v
+          System Action Layer
+                  |
+                  v
+       Mouse / Keyboard / Volume
 ```
 
----
+### 1. Hand tracking
 
-## 🚀 Getting Started
+MediaPipe detects the hand and provides 21 landmarks. Their positions are used to track finger movement and determine basic gestures.
 
-### 1. Prerequisite Setup
-Ensure you have Python 3.8+ installed. It is highly recommended to use the existing Virtual Environment:
+### 2. Gesture recognition
+
+The system uses two approaches:
+
+- **Landmark logic:** finger positions and extension states determine basic mouse interactions.
+- **Deep learning:** a fine-tuned MobileNetV2 model classifies selected gestures from processed hand images.
+
+### 3. System interaction
+
+PyAutoGUI translates recognized gestures into mouse and keyboard actions. Cursor smoothing helps reduce unwanted jitter during movement.
+
+## Tech Stack
+
+- **Language:** Python
+- **Deep learning:** PyTorch, Torchvision
+- **Hand tracking:** MediaPipe
+- **Image processing:** OpenCV
+- **System control:** PyAutoGUI
+
+## Dataset and Model
+
+| Property | Details |
+|---|---|
+| Dataset size | 39,890 images |
+| Gesture classes | 6 |
+| Input resolution | 128 × 128 RGB |
+| Model architecture | MobileNetV2 |
+| Initialization | ImageNet-pretrained weights |
+| Training approach | Transfer learning / fine-tuning |
+| Augmentation | Random rotation, horizontal flip, color jitter, and shearing |
+
+The CNN is used alongside landmark-based gesture logic rather than replacing the hand-tracking pipeline.
+
+## Project Structure
+
+```text
+.
+├── project_dataset/
+├── models/
+├── reports/
+├── src/
+│   ├── utils.py
+│   ├── train_model.py
+│   ├── evaluate_model.py
+│   └── realtime_virtual_mouse.py
+├── requirements.txt
+└── README.md
+```
+
+The dataset, model weights, and generated reports may not be included in the repository. Check their availability before running the project.
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.8 or a compatible version supported by the installed dependencies
+- A webcam
+- A desktop environment that supports the required mouse and system-control operations
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Dhwanish08/vision-based-virtual-mouse.git
+cd vision-based-virtual-mouse
+```
+
+### 2. Create an environment
+
+**Windows PowerShell:**
 
 ```powershell
-# Activate the environment
-.\venv\Scripts\activate
-
-# Install core dependencies
+python -m venv venv
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# (Optional) If running on CPU, ensure torch is optimized
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ```
 
-### 2. Run the Virtual Mouse
-Once dependencies are installed and the model weights are in `models/`, launch the tracker:
+Use dependency versions compatible with your Python version and operating system. If model weights are not committed, obtain them separately before running inference.
+
+### 3. Run the application
 
 ```bash
 python src/realtime_virtual_mouse.py
 ```
-*Tip: Use 'q' to quit the application safely.*
 
-### 3. Training & Evaluation
-To retrain the model or visualize performance:
+Follow the application's on-screen instructions to interact with the webcam-based controller. Use `q` to quit if supported by the current implementation.
+
+### 4. Train or evaluate the model
+
 ```bash
-# Start fine-tuning MobileNetV2
 python src/train_model.py
-
-# Generate performance reports
 python src/evaluate_model.py
 ```
 
----
+Training requires the dataset and the expected directory structure. Evaluation may also require trained model weights.
 
-## 📊 Dataset Statistics
+## Evaluation
 
-- **Total Samples**: 39,890 images.
-- **Input Resolution**: 128x128 pixels (RGB).
-- **Augmentations**: Random Rotation, Horizontal Flip, Color Jitter, and Shearing.
-- **Model**: MobileNetV2 (Pre-trained on ImageNet).
+The repository includes a training and evaluation workflow intended to generate performance reports.
 
----
+Before publishing quantitative results, document:
 
-## 🛠️ Built With
+- Test-set accuracy and per-class performance
+- Confusion matrix
+- Inference latency or frame rate, if measured
+- Cursor stability under different lighting and hand positions
+- Known failure cases and limitations
 
-- **PyTorch**: Deep Learning framework for model training.
-- **MediaPipe**: Real-time hand landmark detection.
-- **OpenCV**: Video stream processing and UI overlays.
-- **PyAutoGUI**: System-level hardware abstraction.
+No accuracy, latency, or real-time performance figures are claimed here because verified measurements have not been provided.
 
----
+## Limitations
 
-## 📝 License
-This project is developed for academic purposes as part of the DL course (SEM 6).
+- Recognition may be affected by lighting, camera quality, and hand position.
+- Cursor movement and gesture detection may require threshold and smoothing adjustments.
+- System-control behavior can vary by operating system.
+- Webcam access and mouse-control permissions are required.
+
+## Academic Context
+
+Developed as a deep-learning course project during Semester VI.
