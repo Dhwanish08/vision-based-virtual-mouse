@@ -185,3 +185,27 @@ No accuracy, latency, or real-time performance figures are claimed here because 
 ## Academic Context
 
 Developed as a deep-learning course project during Semester VI.
+
+## Model Evaluation
+
+The MobileNetV2 gesture classifier achieved approximately **99.70% reported classification accuracy** on the evaluation represented by the repository's classification report.
+
+### Per-Class Results
+
+| Gesture | Precision | Recall | F1-Score | Support |
+|---|---:|---:|---:|---:|
+| Drag | 1.0000 | 0.9967 | 0.9983 | 600 |
+| Left click | 0.9975 | 1.0000 | 0.9988 | 400 |
+| Move cursor | 0.9969 | 0.9963 | 0.9966 | 1,609 |
+| No gesture | 1.0000 | 1.0000 | 1.0000 | 200 |
+| Volume down | 0.9951 | 0.9967 | 0.9959 | 611 |
+| Volume up | 0.9947 | 0.9965 | 0.9956 | 569 |
+
+The metrics above are reported by `reports/classification_report.csv`.
+
+**Important:** These results describe gesture classification, not end-to-end performance of the complete virtual mouse. Real-world robustness, cursor latency, and gesture performance under different lighting conditions require separate evaluation.
+
+### Reproducibility
+
+The repository includes saved PyTorch model weights and a numeric classification report. Training curves and confusion-matrix visualizations are not currently included in the reports directory.
+
