@@ -11,23 +11,30 @@ MediaPipe tracks hand landmarks from a webcam stream. Landmark-based rules handl
 
 ## Features
 
-- Real-time webcam-based hand tracking
-- Cursor movement using index-finger landmarks
-- Landmark-based mouse interactions, including clicking and dragging
-- CNN-based classification for selected system-control gestures
-- On-screen feedback for gesture type and confidence
-- Configurable smoothing and gesture thresholds
+- **Jitter-Free Cursor Navigation**: 1-Euro Filter eliminates tremor at low speeds while maintaining instant response at high speeds.
+- **Click Anchor Stabilization**: Freezes cursor coordinates during pinch closure so clicks never drift away from targets.
+- **Double-Click (Open Files/Folders)**: Two quick pinches automatically trigger double-click for opening files and applications.
+- **Robust Drag and Drop**: Pinch-and-hold (>0.35s) or closed fist grabs items; multi-frame hysteresis prevents accidental drops.
+- **Right Click**: Secondary pinch (middle finger + thumb) opens Windows context menus.
+- **System Volume Control**: Thumbs Up increases volume, Thumbs Down decreases volume with animated HUD bar.
+- **Continuous AutoScroll**: Two fingers raised (index + middle) enables joystick-style smooth autoscrolling.
+- **Deep Learning Integration**: MobileNetV2 CNN runs live inference on cropped hand with real-time confidence readout.
+- **Presenter Clutch / Standby**: Quick hotkey ('c' or Space) freezes tracking so presenters can talk and rest hands without moving the cursor.
+- **Audible Clicks**: Non-blocking audio feedback for clicks, double-clicks, and drag events.
 
 ## Gesture Mapping
 
-| Gesture | Detection method | Action |
-|---|---|---|
-| Index finger raised | Hand landmarks | Move cursor |
-| Index and middle fingers raised | Hand landmarks | Left click |
-| Closed fist | Hand landmarks | Drag and hold |
-| Thumb and pinky raised | MobileNetV2 CNN | Volume up |
-| L-shaped thumb and index gesture | MobileNetV2 CNN | Volume down |
-| No recognized gesture / open palm | Default handling | Idle or release controls |
+| Gesture | Detection Method | System Action | Demo Usage |
+|---|---|---|---|
+| **Index finger pointing** | Hand landmarks + 1-Euro Filter | Smooth cursor movement | Navigate & hover over targets |
+| **Quick pinch (Index + Thumb)** | Landmark metrics + Click Anchor | Single Left Click | Select item, focus window |
+| **Two quick pinches in succession** | Multi-tap timing (<0.42s) | **Double Click** | **Open file or folder in File Explorer** |
+| **Hold pinch (>0.35s) or Closed Fist** | Temporal duration + Finger states | **Drag & Drop** | **Pick up file/window, drag, and drop** |
+| **Pinch (Middle + Thumb)** | Landmark metrics + Click Anchor | Right Click | Open Windows context menu |
+| **Thumbs Up** | Landmark logic + CNN validation | **Volume Up [+]** | **Increase system volume** |
+| **Thumbs Down** | Landmark logic + CNN validation | **Volume Down [-]** | **Decrease system volume** |
+| **Two fingers raised (Index + Middle)** | Relative vertical displacement | AutoScroll [↑/↓] | Continuously scroll web/documents |
+| **Key 'c' or 'Space'** | Keyboard event | Clutch / Pause | Freeze mouse to talk or rest hand |
 
 *The mappings describe the intended behavior of the current implementation. Check the runtime code for the exact gesture conditions and release behavior.*
 
