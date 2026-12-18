@@ -170,17 +170,20 @@ Training requires the dataset and the expected directory structure. Evaluation m
 
 ## Evaluation
 
-The repository includes a training and evaluation workflow intended to generate performance reports.
+The MobileNetV2 gesture classifier achieved **99.70% accuracy** on the held-out test split.
 
-Before publishing quantitative results, document:
+| Metric | Result |
+|---|---:|
+| Test images | 3,989 |
+| Accuracy | 99.70% |
+| Macro F1-score | 99.75% |
+| Weighted F1-score | 99.70% |
 
-- Test-set accuracy and per-class performance
-- Confusion matrix
-- Inference latency or frame rate, if measured
-- Cursor stability under different lighting and hand positions
-- Known failure cases and limitations
+The per-class precision, recall, and F1-scores are available in [the classification report](reports/classification_report.csv).
 
-No accuracy, latency, or real-time performance figures are claimed here because verified measurements have not been provided.
+**How to interpret this result:** the dataset was shuffled and split by image within each gesture class (80% train / 10% validation / 10% test). This is an image-level evaluation, not a subject-independent benchmark; similar capture conditions or people may appear across splits. The result measures CNN gesture classification, not the accuracy of the complete hand-tracking and mouse-control system.
+
+The real-time application displays a live FPS estimate in its HUD, but no controlled FPS or end-to-end latency benchmark is currently reported. Performance will depend on the camera, CPU/GPU, and runtime environment.
 
 ## Limitations
 
